@@ -1,14 +1,14 @@
 ---
 title: 🍕 Food Calorie Estimator
 emoji: 🍕
-colorFrom: orange
-colorTo: yellow
+colorFrom: yellow
+colorTo: red
 sdk: gradio
 sdk_version: 5.0.0
 app_file: app.py
 pinned: false
 license: mit
-short_description: Photo → AI identifies food → ML predicts calories (R²=0.9947)
+short_description: AI identifies food + predicts calories (R²=0.9947)
 ---
 
 # 🍕 Food Calorie Estimator

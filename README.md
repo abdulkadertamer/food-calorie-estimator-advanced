@@ -206,6 +206,11 @@ in well under the free-tier 16 GB / 2 vCPU limits.
 
 ---
 
+## 📖 Want a deeper walkthrough?
+
+For a comprehensive line-by-line explanation of every notebook + the app
++ a full discussion script (in Arabic), see **[PROJECT_GUIDE.md](PROJECT_GUIDE.md)**.
+
 ## 👤 Author
 
 **Abdulkader Tamer** — AI Engineering Student, Mansoura National University

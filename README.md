@@ -1,8 +1,5 @@
 ---
 title: 🍕 Food Calorie Estimator
-emoji: 🍕
-colorFrom: yellow
-colorTo: red
 sdk: gradio
 sdk_version: 5.49.0
 python_version: 3.12
@@ -206,15 +203,11 @@ in well under the free-tier 16 GB / 2 vCPU limits.
 
 ---
 
-## 📖 Want a deeper walkthrough?
-
-For a comprehensive line-by-line explanation of every notebook + the app
-+ a full discussion script (in Arabic), see **[PROJECT_GUIDE.md](PROJECT_GUIDE.md)**.
 
 ## 👤 Author
 
 **Abdulkader Tamer** — AI Engineering Student, Mansoura National University
-Built for **NTI Creativa 2025** — Machine Learning track.
+Built for **NTI Project** — Machine Learning track.
 
 ## 📄 License
 

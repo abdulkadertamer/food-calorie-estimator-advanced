@@ -86,6 +86,10 @@ Linear Regression rediscovers these coefficients directly from data,
 which is why no ensemble can beat it. Lesson: when the underlying
 process is linear, a fancier model just adds variance.
 
+Honest baseline: the plain 4/9/4 rule with no training scores R² 0.9925 and
+MAE 6.50 kcal on the same test split, so the trained model's gain
+(R² 0.9947, MAE 6.42) is small. `python -m src.evaluate` prints both.
+
 ---
 
 ## 🗂️ Project structure
@@ -146,6 +150,19 @@ subsequent launch is instant.
 ```bash
 jupyter lab notebooks/
 ```
+
+### Or run the same pipeline as scripts
+
+```bash
+python -m src.preprocess          # data/raw/nutrition.csv -> data/processed/nutrition_clean.csv
+python -m src.train --quick       # compare models, save models/*.pkl (drop --quick for the grid search)
+python -m src.evaluate            # held-out scores + a few real foods vs the 4/9/4 rule
+pip install pytest && pytest      # 16 tests, no CLIP download needed
+```
+
+Note: the live test in Notebook 04 feeds raw grams to the Linear Regression,
+which was trained on scaled inputs, so its printed numbers are off.
+`src/evaluate.py` scales first, as `app.py` does.
 
 ---
 

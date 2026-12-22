@@ -30,6 +30,7 @@ Pipeline at inference time:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import warnings
@@ -56,6 +57,7 @@ SCALER_PATH = BASE_DIR / "models" / "scaler.pkl"
 INFO_PATH   = BASE_DIR / "models" / "model_info.json"
 CSV_PATH    = BASE_DIR / "data" / "processed" / "nutrition_clean.csv"
 CACHE_PATH  = BASE_DIR / "models" / "clip_text_embeddings.npy"
+CACHE_KEY_PATH = CACHE_PATH.with_suffix(".key")
 
 CLIP_MODEL_ID = "openai/clip-vit-base-patch32"  # ~150 MB, free-tier friendly
 
@@ -113,18 +115,29 @@ def build_text_embeddings() -> np.ndarray:
         return _encode_text(get_clip_prompts()).cpu().numpy()
 
 
-if CACHE_PATH.exists():
-    print(f"✅ Loading cached text embeddings → {CACHE_PATH.name}")
-    text_embeddings = np.load(CACHE_PATH)
-    if text_embeddings.shape[0] != len(FOODS_CATALOG):
-        print("⚠️  Catalog changed — rebuilding embeddings…")
-        text_embeddings = build_text_embeddings()
-        np.save(CACHE_PATH, text_embeddings)
-else:
-    print("🔨 Computing text embeddings (one-time) …")
-    text_embeddings = build_text_embeddings()
-    np.save(CACHE_PATH, text_embeddings)
-    print(f"💾 Cached → {CACHE_PATH.name}")
+def _catalog_key() -> str:
+    """Fingerprint of the model + every prompt, so any catalog edit rebuilds the cache."""
+    blob = CLIP_MODEL_ID + "\n" + "\n".join(get_clip_prompts())
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def load_or_build_text_embeddings() -> np.ndarray:
+    key = _catalog_key()
+    if CACHE_PATH.exists() and CACHE_KEY_PATH.exists() and CACHE_KEY_PATH.read_text().strip() == key:
+        print(f"✅ Loading cached text embeddings → {CACHE_PATH.name}")
+        return np.load(CACHE_PATH)
+    print("🔨 Computing text embeddings (catalog new or changed) …")
+    emb = build_text_embeddings()
+    try:
+        np.save(CACHE_PATH, emb)
+        CACHE_KEY_PATH.write_text(key)
+        print(f"💾 Cached → {CACHE_PATH.name}")
+    except OSError as exc:  # read-only filesystem on some hosts: keep going in memory
+        print(f"⚠️  Could not write cache ({exc}); using in-memory embeddings")
+    return emb
+
+
+text_embeddings = load_or_build_text_embeddings()
 
 print(f"🚀 Ready! catalog={len(FOODS_CATALOG)} foods | features={len(available_features)}")
 
